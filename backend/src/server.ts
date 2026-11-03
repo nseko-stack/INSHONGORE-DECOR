@@ -10,6 +10,7 @@ import authRoutes from "./routes/auth.routes";
 import dashboardRoutes from "./routes/dashboard.routes";
 import contactRoutes from "./routes/contact.routes";
 import cookieParser from "cookie-parser";
+import { connectRedis } from "./config/redis";
 
 const envPaths = [
   path.resolve(process.cwd(), ".env"),
@@ -82,6 +83,16 @@ app.use("/api/gallery", galleryRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/contact", contactRoutes);
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server running on port ${PORT}`);
-});
+async function startServer() {
+  try {
+    await connectRedis();
+  } catch (error) {
+    console.warn("Redis is unavailable; database-backed cache-aside mode is active", error);
+  }
+
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+void startServer();

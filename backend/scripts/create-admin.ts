@@ -5,35 +5,39 @@ import pool from "../src/config/database";
 dotenv.config();
 
 const createAdmin = async () => {
-  const name = "INSHONGORE Admin";
-  const email = "admin@inshongoredecor.com";
-  const password = "Admin@123";
+  const name = process.env.ADMIN_NAME || "INSHONGORE Admin";
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!email || !password) {
+    throw new Error(
+      "Set ADMIN_EMAIL and ADMIN_PASSWORD in the environment before creating an admin."
+    );
+  }
 
   const passwordHash =
     await bcrypt.hash(password, 10);
 
-  await pool.query(
-    `
-    INSERT INTO admins (
-      name,
-      email,
-      password_hash
-    )
-    VALUES ($1, $2, $3)
-    `,
-    [
-      name,
-      email,
-      passwordHash,
-    ]
-  );
+  try {
+    await pool.query(
+      `
+      INSERT INTO admins (
+        name,
+        email,
+        password_hash
+      )
+      VALUES ($1, $2, $3)
+      `,
+      [name, email, passwordHash]
+    );
 
-  console.log("Admin created successfully");
-
-  await pool.end();
+    console.log("Admin created successfully");
+  } finally {
+    await pool.end();
+  }
 };
 
 createAdmin().catch((error) => {
   console.error("Failed to create admin:", error);
-  process.exit(1);
+  process.exitCode = 1;
 });

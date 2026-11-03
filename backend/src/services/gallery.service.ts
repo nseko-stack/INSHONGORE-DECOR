@@ -1,16 +1,30 @@
 import pool from "../config/database";
+import { deleteCachedKeys, getCachedJson, setCachedJson } from "../config/cache";
+
+const GALLERY_CACHE_KEY = "gallery:active";
+const galleryCacheKey = (id: number) => `gallery:${id}`;
+
+const invalidateGalleryCache = async (id?: number) => {
+  await deleteCachedKeys(
+    GALLERY_CACHE_KEY,
+    ...(id === undefined ? [] : [galleryCacheKey(id)])
+  );
+};
 
 /**
  * GET all active gallery images
  */
 export const getAllGalleryImages = async () => {
+  const cached = await getCachedJson<unknown[]>(GALLERY_CACHE_KEY);
+  if (cached !== null) return cached;
+
   const result = await pool.query(`
     SELECT *
     FROM gallery_images
     WHERE is_active = true
     ORDER BY created_at DESC
   `);
-
+  await setCachedJson(GALLERY_CACHE_KEY, result.rows);
   return result.rows;
 };
 
@@ -20,6 +34,10 @@ export const getAllGalleryImages = async () => {
 export const getGalleryImageById = async (
   id: number
 ) => {
+  const key = galleryCacheKey(id);
+  const cached = await getCachedJson<unknown>(key);
+  if (cached !== null) return cached;
+
   const result = await pool.query(
     `
     SELECT *
@@ -29,7 +47,9 @@ export const getGalleryImageById = async (
     [id]
   );
 
-  return result.rows[0] ?? null;
+  const image = result.rows[0] ?? null;
+  if (image !== null) await setCachedJson(key, image);
+  return image;
 };
 
 /**
@@ -63,7 +83,7 @@ export const createGalleryImage = async (
       isFeatured,
     ]
   );
-
+  await invalidateGalleryCache();
   return result.rows[0];
 };
 
@@ -134,7 +154,7 @@ export const updateGalleryImage = async (
     `,
     values
   );
-
+  await invalidateGalleryCache(id);
   return result.rows[0] ?? null;
 };
 
@@ -152,6 +172,6 @@ export const deleteGalleryImage = async (
     `,
     [id]
   );
-
+  await invalidateGalleryCache(id);
   return result.rows[0] ?? null;
 };

@@ -1,13 +1,29 @@
 import pool from "../config/database";
+import { deleteCachedKeys, getCachedJson, setCachedJson } from "../config/cache";
+
+const SERVICES_CACHE_KEY = "services:active";
+const ADMIN_SERVICES_CACHE_KEY = "services:admin";
+const serviceCacheKey = (id: number) => `services:${id}`;
+
+const invalidateServiceCache = async (id?: number) => {
+  await deleteCachedKeys(
+    SERVICES_CACHE_KEY,
+    ADMIN_SERVICES_CACHE_KEY,
+    ...(id === undefined ? [] : [serviceCacheKey(id)])
+  );
+};
 
 export const getAllServices = async () => {
+  const cached = await getCachedJson<unknown[]>(SERVICES_CACHE_KEY);
+  if (cached !== null) return cached;
+
   const result = await pool.query(
     `SELECT *
      FROM services
      WHERE is_active = true
      ORDER BY created_at DESC`
   );
-
+  await setCachedJson(SERVICES_CACHE_KEY, result.rows);
   return result.rows;
 };
 
@@ -28,11 +44,15 @@ export const createService = async (
     RETURNING *`,
     [name, category, description, price]
   );
-
+  await invalidateServiceCache();
   return result.rows[0];
 };
 
 export const getServiceById = async (id: number) => {
+  const key = serviceCacheKey(id);
+  const cached = await getCachedJson<unknown>(key);
+  if (cached !== null) return cached;
+
   const result = await pool.query(
     `SELECT *
      FROM services
@@ -40,7 +60,9 @@ export const getServiceById = async (id: number) => {
     [id]
   );
 
-  return result.rows[0] ?? null;
+  const service = result.rows[0] ?? null;
+  if (service !== null) await setCachedJson(key, service);
+  return service;
 };
 
 export const updateService = async (
@@ -86,7 +108,7 @@ export const updateService = async (
      RETURNING *`,
     values
   );
-
+  await invalidateServiceCache(id);
   return result.rows[0] ?? null;
 };
 
@@ -99,17 +121,20 @@ export const deactivateService = async (id: number) => {
      RETURNING *`,
     [id]
   );
-
+  await invalidateServiceCache(id);
   return result.rows[0] ?? null;
 };
 
 export const getAllServicesForAdmin = async () => {
+  const cached = await getCachedJson<unknown[]>(ADMIN_SERVICES_CACHE_KEY);
+  if (cached !== null) return cached;
+
   const result = await pool.query(`
     SELECT *
     FROM services
     ORDER BY created_at DESC
   `);
-
+  await setCachedJson(ADMIN_SERVICES_CACHE_KEY, result.rows);
   return result.rows;
 };
 
@@ -128,6 +153,6 @@ export const updateServiceStatus = async (
     `,
     [isActive, id]
   );
-
+  await invalidateServiceCache(id);
   return result.rows[0] ?? null;
 };
