@@ -112,7 +112,15 @@ export default function Footer({ isDark = false }: FooterProps) {
       <div className={`border-t ${theme.divider}`}>
         <div className={`mx-auto flex max-w-7xl flex-col gap-2 px-6 py-5 text-xs sm:flex-row sm:items-center sm:justify-between lg:px-10 ${theme.muted}`}>
           <p>© {new Date().getFullYear()} Inshongore Decor. All rights reserved.</p>
-          <p>Made for celebrations worth remembering.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link href="/privacy-policy" className={`transition ${theme.link}`}>
+              Privacy Policy
+            </Link>
+            <Link href="/cookies" className={`transition ${theme.link}`}>
+              Cookies
+            </Link>
+            <p>Made for celebrations worth remembering.</p>
+          </div>
         </div>
       </div>
     </footer>
