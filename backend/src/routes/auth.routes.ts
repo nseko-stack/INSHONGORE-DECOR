@@ -13,11 +13,13 @@ import {
 import {
   authenticateAdmin,
 } from "../middleware/auth.middleware";
+import { loginRateLimit } from "../middleware/rate-limit";
 
 const router = Router();
 
 router.post(
   "/login",
+  loginRateLimit,
   validateAdminLogin,
   loginAdminController
 );

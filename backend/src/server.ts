@@ -11,6 +11,7 @@ import dashboardRoutes from "./routes/dashboard.routes";
 import contactRoutes from "./routes/contact.routes";
 import cookieParser from "cookie-parser";
 import { connectRedis } from "./config/redis";
+import { apiRateLimit } from "./middleware/rate-limit";
 
 const envPaths = [
   path.resolve(process.cwd(), ".env"),
@@ -29,6 +30,9 @@ if (!process.env.JWT_SECRET && !process.env.JWT_SECRETE) {
 }
 
 const app = express();
+
+// The API runs behind Render's single forwarding proxy in production.
+app.set("trust proxy", 1);
 
 const PORT = Number(process.env.PORT) || 5000;
 
@@ -61,6 +65,7 @@ app.options(/^(.*)$/, cors(corsOptions));
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
+app.use("/api", apiRateLimit);
 
 app.get("/", (_req, res) => {
   res.json({

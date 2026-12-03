@@ -11,6 +11,7 @@ import {
 import {
   authenticateAdmin,
 } from "../middleware/auth.middleware";
+import { publicFormRateLimit } from "../middleware/rate-limit";
 
 const router = Router();
 
@@ -20,6 +21,7 @@ const router = Router();
  */
 router.post(
   "/",
+  publicFormRateLimit,
   createContactMessageController
 );
 
