@@ -7,10 +7,10 @@ import {
 import pool from "../config/database";
 import jwt from "jsonwebtoken";
 import {
-  ADMIN_SESSION_TTL_SECONDS,
+  getAdminSessionTtlSeconds,
+  getJwtAudience,
+  getJwtIssuer,
   getJwtSecret,
-  JWT_AUDIENCE,
-  JWT_ISSUER,
 } from "../config/security";
 export const registerAdmin = async (
   name: string,
@@ -87,9 +87,9 @@ export const loginAdmin = async (
     getJwtSecret(),
     {
       algorithm: "HS256",
-      expiresIn: ADMIN_SESSION_TTL_SECONDS,
-      issuer: JWT_ISSUER,
-      audience: JWT_AUDIENCE,
+      expiresIn: getAdminSessionTtlSeconds(),
+      issuer: getJwtIssuer(),
+      audience: getJwtAudience(),
     }
   );
 

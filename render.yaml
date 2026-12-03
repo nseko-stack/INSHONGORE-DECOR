@@ -18,5 +18,11 @@ services:
         value: "10000"
       - key: JWT_SECRET
         generateValue: true
+      - key: JWT_ISSUER
+        value: inshongore-decor-api
+      - key: JWT_AUDIENCE
+        value: inshongore-decor-admin
+      - key: ADMIN_SESSION_TTL_SECONDS
+        value: "28800"
       - key: CORS_ORIGIN
         value: https://ishongore-decor.vercel.app,https://inshongore-decor.vercel.app

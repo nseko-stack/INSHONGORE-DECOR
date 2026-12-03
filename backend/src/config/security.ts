@@ -1,20 +1,32 @@
-const DEVELOPMENT_JWT_SECRET = "dev-local-jwt-secret";
-
-export const JWT_ISSUER = "inshongore-decor-api";
-export const JWT_AUDIENCE = "inshongore-decor-admin";
-export const ADMIN_SESSION_TTL_SECONDS = 8 * 60 * 60;
-
 export function getJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-
-  if (process.env.NODE_ENV === "production") {
-    if (!secret || secret.length < 32) {
-      throw new Error("JWT_SECRET must be set to at least 32 characters in production");
-    }
-    return secret;
+  const secret = process.env.JWT_SECRET?.trim();
+  if (!secret || secret.length < 32) {
+    throw new Error("JWT_SECRET must be set to at least 32 characters");
   }
 
-  return secret || DEVELOPMENT_JWT_SECRET;
+  return secret;
+}
+
+function requiredSetting(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`${name} must be configured`);
+  return value;
+}
+
+export function getJwtIssuer(): string {
+  return requiredSetting("JWT_ISSUER");
+}
+
+export function getJwtAudience(): string {
+  return requiredSetting("JWT_AUDIENCE");
+}
+
+export function getAdminSessionTtlSeconds(): number {
+  const value = Number(requiredSetting("ADMIN_SESSION_TTL_SECONDS"));
+  if (!Number.isSafeInteger(value) || value < 60) {
+    throw new Error("ADMIN_SESSION_TTL_SECONDS must be an integer of at least 60");
+  }
+  return value;
 }
 
 export function getTrustedOrigins(): Set<string> {

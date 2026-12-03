@@ -6,10 +6,10 @@ import {
 
 import jwt from "jsonwebtoken";
 import {
+  getJwtAudience,
   getJwtSecret,
   getTrustedOrigins,
-  JWT_AUDIENCE,
-  JWT_ISSUER,
+  getJwtIssuer,
 } from "../config/security";
 
 export const authenticateAdmin = (
@@ -46,8 +46,8 @@ export const authenticateAdmin = (
       getJwtSecret(),
       {
         algorithms: ["HS256"],
-        issuer: JWT_ISSUER,
-        audience: JWT_AUDIENCE,
+        issuer: getJwtIssuer(),
+        audience: getJwtAudience(),
       }
     ) as {
       id: number;

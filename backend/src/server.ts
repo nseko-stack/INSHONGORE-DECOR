@@ -12,7 +12,13 @@ import contactRoutes from "./routes/contact.routes";
 import cookieParser from "cookie-parser";
 import { connectRedis } from "./config/redis";
 import { apiRateLimit } from "./middleware/rate-limit";
-import { getJwtSecret, getTrustedOrigins } from "./config/security";
+import {
+  getAdminSessionTtlSeconds,
+  getJwtAudience,
+  getJwtIssuer,
+  getJwtSecret,
+  getTrustedOrigins,
+} from "./config/security";
 
 const envPaths = [
   path.resolve(__dirname, "../.env"),
@@ -77,6 +83,9 @@ app.use("/api/contact", contactRoutes);
 
 async function startServer() {
   getJwtSecret();
+  getJwtIssuer();
+  getJwtAudience();
+  getAdminSessionTtlSeconds();
 
   try {
     await connectRedis();

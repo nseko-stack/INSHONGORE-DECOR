@@ -3,7 +3,7 @@ import { Request, Response } from "express";
 import {
   loginAdmin,
 } from "../services/auth.service";
-import { ADMIN_SESSION_TTL_SECONDS } from "../config/security";
+import { getAdminSessionTtlSeconds } from "../config/security";
 
 const sessionCookieOptions = {
   httpOnly: true,
@@ -39,7 +39,7 @@ export const loginAdminController = async (
     res
       .cookie("admin_token", result.token, {
         ...sessionCookieOptions,
-        maxAge: ADMIN_SESSION_TTL_SECONDS * 1000,
+        maxAge: getAdminSessionTtlSeconds() * 1000,
       })
       .status(200)
       .json({
