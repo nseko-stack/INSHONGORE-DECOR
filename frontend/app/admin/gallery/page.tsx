@@ -152,6 +152,10 @@ export default function AdminGalleryPage() {
     fetchGallery();
   }
 
+  function handlePartialUploadSuccess() {
+    void fetchGallery();
+  }
+
   function handleEdit(item: GalleryItem) {
     setSelectedGalleryItem(item);
     setShowUpload(true);
@@ -341,6 +345,7 @@ export default function AdminGalleryPage() {
           item={selectedGalleryItem}
           onClose={handleCloseUpload}
           onSuccess={handleUploadSuccess}
+          onPartialSuccess={handlePartialUploadSuccess}
         />
       )}
       {deleteTarget && (
