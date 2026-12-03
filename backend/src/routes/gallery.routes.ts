@@ -31,6 +31,7 @@ router.get("/:id", getGalleryImage);
 
 router.post(
   "/upload",
+  authenticateAdmin,
   upload.single("image"),
   uploadGalleryImageController
 );

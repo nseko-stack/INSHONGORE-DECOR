@@ -36,18 +36,21 @@ router.get("/:id", getService);
 
 router.post(
   "/",
+  authenticateAdmin,
   validateCreateService,
   createServiceController
 );
 
 router.patch(
   "/:id",
+  authenticateAdmin,
   validateUpdateService,
   updateServiceController
 );
 
 router.delete(
   "/:id",
+  authenticateAdmin,
   deleteServiceController
 );
 

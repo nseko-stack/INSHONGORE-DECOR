@@ -3,6 +3,14 @@ import { Request, Response } from "express";
 import {
   loginAdmin,
 } from "../services/auth.service";
+import { ADMIN_SESSION_TTL_SECONDS } from "../config/security";
+
+const sessionCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: process.env.NODE_ENV === "production" ? "none" as const : "lax" as const,
+  path: "/",
+};
 
 export const loginAdminController = async (
   req: Request,
@@ -29,21 +37,16 @@ export const loginAdminController = async (
     }
 
     res
-  .cookie("admin_token", result.token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite:
-      process.env.NODE_ENV === "production"
-        ? "none"
-        : "lax",
-    maxAge: 24 * 60 * 60 * 1000,
-  })
-  .status(200)
-  .json({
-    success: true,
-    message: "Login successful",
-    admin: result.admin,
-  });
+      .cookie("admin_token", result.token, {
+        ...sessionCookieOptions,
+        maxAge: ADMIN_SESSION_TTL_SECONDS * 1000,
+      })
+      .status(200)
+      .json({
+        success: true,
+        message: "Login successful",
+        admin: result.admin,
+      });
   } catch (error) {
     console.error(
       "Admin login error:",
@@ -63,12 +66,7 @@ export const logoutAdminController = (
 ) => {
   res
     .clearCookie("admin_token", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite:
-        process.env.NODE_ENV === "production"
-          ? "none"
-          : "lax",
+      ...sessionCookieOptions,
     })
     .status(200)
     .json({

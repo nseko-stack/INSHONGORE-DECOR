@@ -12,21 +12,16 @@ import contactRoutes from "./routes/contact.routes";
 import cookieParser from "cookie-parser";
 import { connectRedis } from "./config/redis";
 import { apiRateLimit } from "./middleware/rate-limit";
+import { getJwtSecret, getTrustedOrigins } from "./config/security";
 
 const envPaths = [
+  path.resolve(__dirname, "../.env"),
   path.resolve(process.cwd(), ".env"),
   path.resolve(process.cwd(), "..", ".env"),
 ];
 
 for (const envPath of envPaths) {
   dotenv.config({ path: envPath });
-}
-
-if (!process.env.JWT_SECRET && !process.env.JWT_SECRETE) {
-  console.warn(
-    "JWT_SECRET is not set. Using a development fallback secret. Set JWT_SECRET in your environment before production use."
-  );
-  process.env.JWT_SECRET = "dev-local-jwt-secret";
 }
 
 const app = express();
@@ -36,24 +31,16 @@ app.set("trust proxy", 1);
 
 const PORT = Number(process.env.PORT) || 5000;
 
-const configuredOrigins = [
-  process.env.CORS_ORIGIN,
-  process.env.FRONTEND_URL,
-  "http://localhost:3000,http://127.0.0.1:3000",
-]
-  .filter(Boolean)
-  .flatMap((origins) => origins!.split(","))
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const configuredOrigins = getTrustedOrigins();
 
 const corsOptions = {
   origin: (origin: string | undefined, callback: (error: Error | null, allow?: boolean) => void) => {
-    if (!origin || configuredOrigins.includes(origin)) {
+    if (!origin || configuredOrigins.has(origin)) {
       callback(null, true);
       return;
     }
 
-    callback(new Error("Not allowed by CORS"));
+    callback(null, false);
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -89,6 +76,8 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/contact", contactRoutes);
 
 async function startServer() {
+  getJwtSecret();
+
   try {
     await connectRedis();
   } catch (error) {

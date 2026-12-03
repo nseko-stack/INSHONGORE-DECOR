@@ -6,6 +6,12 @@ import {
 
 import pool from "../config/database";
 import jwt from "jsonwebtoken";
+import {
+  ADMIN_SESSION_TTL_SECONDS,
+  getJwtSecret,
+  JWT_AUDIENCE,
+  JWT_ISSUER,
+} from "../config/security";
 export const registerAdmin = async (
   name: string,
   email: string,
@@ -73,19 +79,17 @@ export const loginAdmin = async (
     };
   }
 
-  const jwtSecret =
-    process.env.JWT_SECRET ??
-    process.env.JWT_SECRETE ??
-    "dev-local-jwt-secret";
-
   const token = jwt.sign(
     {
       id: admin.id,
       email: admin.email,
     },
-    jwtSecret,
+    getJwtSecret(),
     {
-      expiresIn: "1d",
+      algorithm: "HS256",
+      expiresIn: ADMIN_SESSION_TTL_SECONDS,
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
     }
   );
 

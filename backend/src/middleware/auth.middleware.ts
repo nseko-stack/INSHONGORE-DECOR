@@ -5,6 +5,12 @@ import {
 } from "express";
 
 import jwt from "jsonwebtoken";
+import {
+  getJwtSecret,
+  getTrustedOrigins,
+  JWT_AUDIENCE,
+  JWT_ISSUER,
+} from "../config/security";
 
 export const authenticateAdmin = (
   req: Request,
@@ -12,6 +18,18 @@ export const authenticateAdmin = (
   next: NextFunction
 ) => {
   try {
+    if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+      const origin = req.get("origin");
+
+      if (!origin || !getTrustedOrigins().has(origin)) {
+        res.status(403).json({
+          success: false,
+          message: "Request origin is not allowed",
+        });
+        return;
+      }
+    }
+
     const token = req.cookies.admin_token;
 
     if (!token) {
@@ -23,18 +41,26 @@ export const authenticateAdmin = (
       return;
     }
 
-    const jwtSecret =
-      process.env.JWT_SECRET ??
-      process.env.JWT_SECRETE ??
-      "dev-local-jwt-secret";
-
     const decoded = jwt.verify(
       token,
-      jwtSecret
+      getJwtSecret(),
+      {
+        algorithms: ["HS256"],
+        issuer: JWT_ISSUER,
+        audience: JWT_AUDIENCE,
+      }
     ) as {
       id: number;
       email: string;
     };
+
+    if (!Number.isInteger(decoded.id) || typeof decoded.email !== "string") {
+      res.status(401).json({
+        success: false,
+        message: "Invalid or expired session",
+      });
+      return;
+    }
 
     req.admin = {
       id: decoded.id,

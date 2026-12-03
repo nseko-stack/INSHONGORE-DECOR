@@ -19,4 +19,4 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN
-        value: https://ishongore-decor.vercel.app
+        value: https://ishongore-decor.vercel.app,https://inshongore-decor.vercel.app
