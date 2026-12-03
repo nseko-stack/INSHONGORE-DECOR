@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 interface Booking {
   id: number;
   customer: string;
@@ -26,21 +28,63 @@ export default function BookingDetails({
   onClose,
   onStatusChange,
 }: BookingDetailsProps) {
+  const dialog = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButton.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") onCloseRef.current();
+      if (event.key === "Tab") {
+        const focusable = dialog.current?.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])");
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, []);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6">
-      <div className="my-2 max-h-[calc(100dvh-1rem)] w-full max-w-2xl overflow-y-auto border border-white/10 bg-[#111111] text-white shadow-2xl sm:my-0 sm:max-h-[calc(100dvh-3rem)]">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-3 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="booking-details-title">
+      <div ref={dialog} className="my-2 max-h-[calc(100dvh-1rem)] w-full max-w-2xl overflow-y-auto border border-white/10 bg-[#111111] text-white shadow-2xl sm:my-0 sm:max-h-[calc(100dvh-3rem)]">
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-5 sm:px-6">
           <div>
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37]">
               Booking #{booking.id}
             </p>
 
-            <h2 className="mt-2 text-xl font-medium text-white">
+            <h2 id="booking-details-title" className="mt-2 text-xl font-medium text-white">
               Booking Details
             </h2>
           </div>
 
           <button
+            ref={closeButton}
+            type="button"
+            aria-label="Close booking details"
             onClick={onClose}
             className="p-2 text-2xl leading-none text-white/35 transition hover:text-[#D4AF37]"
           >

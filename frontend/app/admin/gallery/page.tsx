@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import AdminHeader from "@/src/components/admin/AdminHeader";
 import AdminSidebar from "@/src/components/admin/AdminSidebar";
 import GalleryGrid from "@/src/components/admin/gallery/GalleryGrid";
 import GalleryUpload from "@/src/components/admin/gallery/GalleryUpload";
 import LoadingIndicator from "@/src/components/ui/LoadingIndicator";
+import ConfirmDialog from "@/src/components/ui/ConfirmDialog";
 
 interface ApiGalleryItem {
   id: number;
@@ -54,6 +55,10 @@ export default function AdminGalleryPage() {
 
   const [selectedGalleryItem, setSelectedGalleryItem] =
     useState<GalleryItem | null>(null);
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("All");
+  const [deleteTarget, setDeleteTarget] = useState<GalleryItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchGallery = useCallback(async () => {
     try {
@@ -122,6 +127,20 @@ export default function AdminGalleryPage() {
     }
   }, []);
 
+  const categories = useMemo(
+    () => Array.from(new Set(gallery.map((item) => item.category).filter(Boolean))).sort(),
+    [gallery]
+  );
+  const filteredGallery = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return gallery.filter((item) => {
+      const matchesSearch = !query || [item.title, item.category, item.description]
+        .some((value) => value.toLowerCase().includes(query));
+      const matchesCategory = categoryFilter === "All" || item.category === categoryFilter;
+      return matchesSearch && matchesCategory;
+    });
+  }, [categoryFilter, gallery, search]);
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchGallery();
@@ -144,15 +163,8 @@ export default function AdminGalleryPage() {
   }
 
   async function handleDelete(id: number) {
-    const confirmed = window.confirm(
-      "Are you sure you want to remove this image?"
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
     try {
+      setDeleting(true);
       const response = await fetch(
         `${API_URL}/api/gallery/${id}`,
         {
@@ -171,6 +183,7 @@ export default function AdminGalleryPage() {
         );
       }
 
+      setDeleteTarget(null);
       await fetchGallery();
     } catch (error) {
       console.error(
@@ -183,6 +196,8 @@ export default function AdminGalleryPage() {
           ? error.message
           : "Failed to delete image"
       );
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -235,7 +250,7 @@ export default function AdminGalleryPage() {
 
           {/* ERROR */}
           {error && (
-            <div className="mb-6 border border-red-500/20 bg-red-500/10 px-5 py-4">
+            <div role="alert" className="mb-6 border border-red-500/20 bg-red-500/10 px-5 py-4">
               <p className="text-xs text-red-400">
                 {error}
               </p>
@@ -275,15 +290,44 @@ export default function AdminGalleryPage() {
             </div>
           </div>
 
+          {!loading && gallery.length > 0 && (
+            <div className="mb-5 grid gap-3 border border-white/10 bg-[#111111] p-4 sm:grid-cols-[1fr_auto]">
+              <label className="sr-only" htmlFor="gallery-search">Search gallery images</label>
+              <input
+                id="gallery-search"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search by image title, category or description"
+                className="min-h-11 w-full border border-white/15 bg-white/[0.04] px-4 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#D4AF37]"
+              />
+              <label className="sr-only" htmlFor="gallery-category-filter">Filter gallery by category</label>
+              <select
+                id="gallery-category-filter"
+                value={categoryFilter}
+                onChange={(event) => setCategoryFilter(event.target.value)}
+                className="min-h-11 border border-white/15 bg-[#171717] px-4 text-sm text-white outline-none focus:border-[#D4AF37]"
+              >
+                <option value="All">All categories</option>
+                {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </div>
+          )}
+
           {/* GALLERY */}
           {loading ? (
             <div className="border border-white/10 bg-[#111111] px-6 py-16">
               <LoadingIndicator label="Loading gallery..." />
             </div>
+          ) : filteredGallery.length === 0 && gallery.length > 0 ? (
+            <div role="status" className="border border-white/10 bg-[#111111] px-6 py-12 text-center">
+              <p className="text-sm text-white/65">No images match those filters.</p>
+              <button type="button" onClick={() => { setSearch(""); setCategoryFilter("All"); }} className="mt-4 min-h-10 text-xs uppercase tracking-[0.15em] text-[#D4AF37] underline underline-offset-4">Clear filters</button>
+            </div>
           ) : (
             <GalleryGrid
-              items={gallery}
-              onDelete={handleDelete}
+              items={filteredGallery}
+              onDelete={(id) => setDeleteTarget(gallery.find((item) => item.id === id) ?? null)}
               onRefresh={fetchGallery}
               onEdit={handleEdit}
             />
@@ -297,6 +341,15 @@ export default function AdminGalleryPage() {
           item={selectedGalleryItem}
           onClose={handleCloseUpload}
           onSuccess={handleUploadSuccess}
+        />
+      )}
+      {deleteTarget && (
+        <ConfirmDialog
+          title="Delete this gallery image?"
+          description={`“${deleteTarget.title}” will be permanently removed from the gallery.`}
+          busy={deleting}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={() => void handleDelete(deleteTarget.id)}
         />
       )}
     </div>

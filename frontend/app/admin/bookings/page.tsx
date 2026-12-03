@@ -164,13 +164,11 @@ export default function BookingsPage() {
   }, [fetchBookings]);
 
   const filteredBookings = useMemo(() => {
+    const searchValue = search.trim().toLowerCase();
     return bookings.filter((booking) => {
       const matchesStatus =
         statusFilter === "All" ||
         booking.status === statusFilter;
-
-      const searchValue =
-        search.toLowerCase();
 
       const matchesSearch =
         booking.customer
@@ -359,6 +357,7 @@ export default function BookingsPage() {
           {/* Search + Filter */}
           <div className="mb-4 flex flex-col gap-3 border border-white/10 bg-[#111111] p-4 md:flex-row md:items-center md:justify-between">
             <input
+              aria-label="Search bookings by customer, service, or location"
               type="text"
               placeholder="Search customer, service or location..."
               value={search}
@@ -369,6 +368,7 @@ export default function BookingsPage() {
             />
 
             <select
+              aria-label="Filter bookings by status"
               value={statusFilter}
               onChange={(e) =>
                 setStatusFilter(e.target.value)

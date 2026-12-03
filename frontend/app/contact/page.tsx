@@ -167,18 +167,19 @@ export default function ContactPage() {
           {/* Contact form */}
           <form
             onSubmit={handleSubmit}
+            aria-busy={submitting}
             className="grid gap-5"
           >
             {/* Success */}
             {successMessage && (
-              <div className="border border-green-600/20 bg-green-600/10 px-4 py-4 text-sm leading-6 text-green-700">
+              <div role="status" aria-live="polite" className="border border-green-600/20 bg-green-600/10 px-4 py-4 text-sm leading-6 text-green-800">
                 {successMessage}
               </div>
             )}
 
             {/* Error */}
             {errorMessage && (
-              <div className="border border-red-600/20 bg-red-600/10 px-4 py-4 text-sm leading-6 text-red-700">
+              <div role="alert" className="border border-red-600/20 bg-red-600/10 px-4 py-4 text-sm leading-6 text-red-800">
                 {errorMessage}
               </div>
             )}
@@ -192,6 +193,7 @@ export default function ContactPage() {
 
                 <input
                   type="text"
+                  autoComplete="name"
                   value={name}
                   onChange={(event) =>
                     setName(event.target.value)
@@ -209,11 +211,13 @@ export default function ContactPage() {
 
                 <input
                   type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
                   value={phone}
                   onChange={(event) =>
                     setPhone(event.target.value)
                   }
-                  placeholder="07XXXXXXXX"
+                  placeholder="0782543693"
                   className="w-full rounded-xl border border-[#E3D3B8] bg-white px-4 py-3 text-[#171717] placeholder:text-[#7A6C5D] focus:border-[#D4AF37] focus:outline-none"
                 />
               </label>
@@ -227,6 +231,7 @@ export default function ContactPage() {
 
               <input
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(event) =>
                   setEmail(event.target.value)
@@ -280,7 +285,7 @@ export default function ContactPage() {
               className="inline-block border border-[#D4AF37] bg-[#D4AF37] px-6 py-3 text-xs uppercase tracking-[0.2em] text-black transition hover:bg-transparent hover:text-[#D4AF37] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting
-                ? "Sending..."
+                ? "Sending your message..."
                 : "Send Inquiry"}
             </button>
           </form>

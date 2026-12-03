@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const navigation = [
   {
@@ -44,13 +45,21 @@ export default function Navbar({ isDark = false, onToggle }: NavbarProps) {
     return href.startsWith("#") ? `/${href}` : href;
   };
 
+  useEffect(() => {
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsOpen(false);
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, []);
+
   return (
     <header
       className="fixed left-0 top-0 z-50 w-full border-b border-white/10 bg-[#0A0A0A]/90 shadow-sm backdrop-blur-md"
     >
       <nav className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6 sm:py-2.5 lg:px-10 lg:py-3">
         <div className="flex items-center justify-between gap-3">
-          <a href={isHomePage ? "#home" : "/"} aria-label="Inshongore Bridal Dress home" className="shrink-0">
+          <Link href={isHomePage ? "#home" : "/"} aria-label="Inshongore Decor home" className="shrink-0">
             <Image
               src="/logo.png"
               alt="Inshongore Bridal Dress"
@@ -59,7 +68,7 @@ export default function Navbar({ isDark = false, onToggle }: NavbarProps) {
               priority
               className="h-10 w-10 rounded-full object-contain sm:h-11 sm:w-11 lg:h-12 lg:w-12"
             />
-          </a>
+          </Link>
 
           <div className="hidden items-center gap-3 md:flex lg:gap-6">
             {navigation.map((item) => (
@@ -83,16 +92,19 @@ export default function Navbar({ isDark = false, onToggle }: NavbarProps) {
               {isDark ? "Light" : "Dark"}
             </button>}
 
-            <a
+            <Link
               href={isHomePage ? "#book" : "/booking"}
-              className="hidden border border-[#D4AF37] px-3 py-2 text-[9px] uppercase tracking-[0.12em] text-[#D4AF37] transition duration-200 hover:-translate-y-0.5 hover:bg-[#D4AF37] hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] md:inline-flex lg:px-4"
+              className="inline-flex min-h-10 items-center border border-[#D4AF37] px-3 py-2 text-[9px] uppercase tracking-[0.12em] text-[#D4AF37] transition duration-200 hover:-translate-y-0.5 hover:bg-[#D4AF37] hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] md:px-4"
+              onClick={handleNavClick}
             >
-              Book Now
-            </a>
+              <span className="md:hidden">Book</span>
+              <span className="hidden md:inline">Book Now</span>
+            </Link>
 
             <button
               type="button"
-              aria-label="Open menu"
+              aria-label={isOpen ? "Close menu" : "Open menu"}
+              aria-controls="mobile-navigation"
               aria-expanded={isOpen}
               onClick={() => setIsOpen((value) => !value)}
               className="inline-flex min-h-10 min-w-10 items-center justify-center flex-col gap-1.5 text-white transition-colors hover:text-[#D4AF37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] md:hidden"
@@ -105,7 +117,7 @@ export default function Navbar({ isDark = false, onToggle }: NavbarProps) {
         </div>
 
         {isOpen && (
-          <div className="mt-2 rounded-lg border border-white/10 bg-[#0F0F0F]/95 p-3 shadow-lg backdrop-blur-md md:hidden">
+          <div id="mobile-navigation" className="mt-2 rounded-lg border border-white/10 bg-[#0F0F0F]/95 p-3 shadow-lg backdrop-blur-md md:hidden">
             <div className="flex flex-col gap-2">
               {navigation.map((item) => (
                 <a
@@ -117,14 +129,6 @@ export default function Navbar({ isDark = false, onToggle }: NavbarProps) {
                   {item.label}
                 </a>
               ))}
-
-              <a
-                href={isHomePage ? "#book" : "/booking"}
-                onClick={handleNavClick}
-                className="mt-1 inline-flex w-fit border border-[#D4AF37] px-3 py-2 text-[9px] uppercase tracking-[0.12em] text-[#D4AF37] transition duration-200 hover:bg-[#D4AF37] hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37]"
-              >
-                Book Now
-              </a>
 
               {onToggle && <button
                 type="button"

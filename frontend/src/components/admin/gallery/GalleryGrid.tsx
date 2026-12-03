@@ -83,7 +83,7 @@ export default function GalleryGrid({
   return (
     <div>
       {error && (
-        <div className="mb-6 border border-red-500/20 bg-red-500/10 px-5 py-3">
+        <div role="alert" className="mb-6 border border-red-500/20 bg-red-500/10 px-5 py-3">
           <p className="text-xs text-red-400">
             {error}
           </p>

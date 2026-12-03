@@ -1,10 +1,11 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminSidebar from "@/src/components/admin/AdminSidebar";
 import LoadingIndicator from "@/src/components/ui/LoadingIndicator";
+import ConfirmDialog from "@/src/components/ui/ConfirmDialog";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
@@ -116,12 +117,52 @@ export default function MessagesPage() {
 
   const [selectedMessage, setSelectedMessage] =
     useState<ContactMessage | null>(null);
+  const messageDialog = useRef<HTMLDivElement>(null);
+  const closeMessageButton = useRef<HTMLButtonElement>(null);
+  const closeSelectedMessage = useCallback(() => setSelectedMessage(null), []);
+  const messageDialogOpen = selectedMessage !== null;
 
   const [updatingId, setUpdatingId] =
     useState<number | null>(null);
 
   const [deletingId, setDeletingId] =
     useState<number | null>(null);
+
+  const [deleteTarget, setDeleteTarget] =
+    useState<ContactMessage | null>(null);
+
+  useEffect(() => {
+    if (!messageDialogOpen) return;
+
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeMessageButton.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") closeSelectedMessage();
+      if (event.key === "Tab") {
+        const focusable = messageDialog.current?.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])");
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus();
+    };
+  }, [closeSelectedMessage, messageDialogOpen]);
 
   const fetchMessages = useCallback(async () => {
     try {
@@ -298,15 +339,6 @@ export default function MessagesPage() {
   }
 
   async function deleteMessage(id: number) {
-    const confirmed =
-      window.confirm(
-        "Are you sure you want to delete this message?"
-      );
-
-    if (!confirmed) {
-      return;
-    }
-
     try {
       setDeletingId(id);
 
@@ -343,6 +375,7 @@ export default function MessagesPage() {
       ) {
         setSelectedMessage(null);
       }
+      setDeleteTarget(null);
     } catch (err) {
       console.error(
         "Delete message error:",
@@ -395,7 +428,7 @@ export default function MessagesPage() {
 
           <div className="p-5 lg:p-8">
             {error && (
-              <div className="mb-6 border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-300">
+              <div role="alert" className="mb-6 border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-300">
                 {error}
               </div>
             )}
@@ -421,6 +454,7 @@ export default function MessagesPage() {
             {/* Search and filter */}
             <div className="mt-8 flex flex-col gap-3 md:flex-row">
               <input
+                aria-label="Search messages by name, email, subject, or message"
                 type="text"
                 value={search}
                 onChange={(event) =>
@@ -433,6 +467,7 @@ export default function MessagesPage() {
               />
 
               <select
+                aria-label="Filter messages by status"
                 value={statusFilter}
                 onChange={(event) =>
                   setStatusFilter(
@@ -585,11 +620,7 @@ export default function MessagesPage() {
                                     deletingId ===
                                     message.id
                                   }
-                                  onClick={() =>
-                                    deleteMessage(
-                                      message.id
-                                    )
-                                  }
+                                  onClick={() => setDeleteTarget(message)}
                                   className="border border-red-500/10 px-3 py-2 text-[10px] uppercase tracking-[0.12em] text-red-400/60 transition hover:border-red-400 hover:text-red-300 disabled:opacity-30"
                                 >
                                   {deletingId ===
@@ -608,7 +639,7 @@ export default function MessagesPage() {
               </div>
             </div>
 
-            <p className="mt-4 text-xs text-white/20">
+            <p aria-live="polite" className="mt-4 text-xs text-white/45">
               Showing{" "}
               {filteredMessages.length} of{" "}
               {messages.length} messages
@@ -619,21 +650,23 @@ export default function MessagesPage() {
 
       {/* Message Details Modal */}
       {selectedMessage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-white/10 bg-[#111111]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-labelledby="message-dialog-title">
+          <div ref={messageDialog} className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-white/10 bg-[#111111]">
             <div className="flex items-start justify-between border-b border-white/10 px-6 py-5">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37]">
                   Message Details
                 </p>
 
-                <h2 className="mt-2 text-xl font-light">
+                <h2 id="message-dialog-title" className="mt-2 text-xl font-light">
                   {selectedMessage.subject}
                 </h2>
               </div>
 
               <button
+                ref={closeMessageButton}
                 type="button"
+                aria-label="Close message details"
                 onClick={() =>
                   setSelectedMessage(null)
                 }
@@ -729,11 +762,7 @@ export default function MessagesPage() {
               <div className="flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:justify-between">
                 <button
                   type="button"
-                  onClick={() =>
-                    deleteMessage(
-                      selectedMessage.id
-                    )
-                  }
+                  onClick={() => setDeleteTarget(selectedMessage)}
                   className="border border-red-500/20 px-4 py-3 text-xs uppercase tracking-[0.15em] text-red-400 transition hover:border-red-400 hover:bg-red-500/5"
                 >
                   Delete Message
@@ -749,6 +778,15 @@ export default function MessagesPage() {
             </div>
           </div>
         </div>
+      )}
+      {deleteTarget && (
+        <ConfirmDialog
+          title="Delete this message?"
+          description={`The message from ${deleteTarget.name} will be permanently removed.`}
+          busy={deletingId === deleteTarget.id}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={() => void deleteMessage(deleteTarget.id)}
+        />
       )}
     </main>
   );

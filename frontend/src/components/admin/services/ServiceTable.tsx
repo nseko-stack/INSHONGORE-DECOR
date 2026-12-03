@@ -102,7 +102,7 @@ export default function ServiceTable({
     <div className="overflow-hidden border border-white/10 bg-[#111111]">
       {/* ERROR */}
       {error && (
-        <div className="border-b border-red-500/20 bg-red-500/10 px-6 py-3">
+        <div role="alert" className="border-b border-red-500/20 bg-red-500/10 px-6 py-3">
           <p className="text-xs text-red-400">
             {error}
           </p>

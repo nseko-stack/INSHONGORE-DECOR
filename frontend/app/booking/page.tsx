@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import LoadingIndicator from "@/src/components/ui/LoadingIndicator";
 
 type Service = {
@@ -16,9 +16,19 @@ type Service = {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
+function getTodayDate() {
+  const today = new Date();
+  const localDate = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60_000
+  );
+
+  return localDate.toISOString().split("T")[0];
+}
+
 export default function BookingPage() {
   const [services, setServices] = useState<Service[]>([]);
   const [loadingServices, setLoadingServices] = useState(true);
+  const [serviceLoadError, setServiceLoadError] = useState("");
 
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
@@ -32,40 +42,25 @@ export default function BookingPage() {
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  useEffect(() => {
-    async function fetchServices() {
-      try {
-        const response = await fetch(
-          `${API_URL}/api/services`
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            data.message ?? "Failed to fetch services"
-          );
-        }
-
-        setServices(
-          data.services ?? data.data ?? []
-        );
-      } catch (error) {
-        console.error(
-          "Failed to fetch services:",
-          error
-        );
-
-        setErrorMessage(
-          "Unable to load services. Please try again."
-        );
-      } finally {
-        setLoadingServices(false);
-      }
+  const fetchServices = useCallback(async () => {
+    try {
+      setLoadingServices(true);
+      setServiceLoadError("");
+      const response = await fetch(`${API_URL}/api/services`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message ?? "Failed to fetch services");
+      setServices(data.services ?? data.data ?? []);
+    } catch (error) {
+      console.error("Failed to fetch services:", error);
+      setServiceLoadError("Unable to load services. Check your connection and try again.");
+    } finally {
+      setLoadingServices(false);
     }
-
-    fetchServices();
   }, []);
+
+  useEffect(() => {
+    void fetchServices();
+  }, [fetchServices]);
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
@@ -151,19 +146,29 @@ export default function BookingPage() {
 
         <div className="mt-12 rounded-[2rem] border border-white/10 bg-[#111111] p-6 sm:p-8">
           {successMessage && (
-            <div className="mb-6 rounded-xl border border-green-500/20 bg-green-500/10 px-4 py-4 text-sm text-green-400">
+            <div role="status" aria-live="polite" className="mb-6 rounded-xl border border-green-500/20 bg-green-500/10 px-4 py-4 text-sm text-green-300">
               {successMessage}
             </div>
           )}
 
           {errorMessage && (
-            <div className="mb-6 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-4 text-sm text-red-400">
+            <div role="alert" className="mb-6 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-4 text-sm text-red-300">
               {errorMessage}
+            </div>
+          )}
+
+          {serviceLoadError && (
+            <div role="alert" className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-4 text-sm text-amber-200 sm:flex-row sm:items-center sm:justify-between">
+              <p>{serviceLoadError}</p>
+              <button type="button" onClick={() => void fetchServices()} disabled={loadingServices} className="min-h-10 border border-amber-300/40 px-4 py-2 text-xs uppercase tracking-[0.14em] text-amber-100 hover:bg-amber-300/10 disabled:opacity-50">
+                {loadingServices ? "Loading..." : "Try again"}
+              </button>
             </div>
           )}
 
           <form
             onSubmit={handleSubmit}
+            aria-busy={submitting}
             className="grid gap-5"
           >
             {/* Name + Phone */}
@@ -175,6 +180,7 @@ export default function BookingPage() {
 
                 <input
                   type="text"
+                  autoComplete="name"
                   value={customerName}
                   onChange={(event) =>
                     setCustomerName(event.target.value)
@@ -192,11 +198,13 @@ export default function BookingPage() {
 
                 <input
                   type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
                   value={phone}
                   onChange={(event) =>
                     setPhone(event.target.value)
                   }
-                  placeholder="07XXXXXXXX"
+                  placeholder="0782543693"
                   required
                   className="w-full rounded-xl border border-white/10 bg-[#1A1A1A] px-4 py-3 text-white placeholder:text-white/35 focus:border-[#D4AF37] focus:outline-none"
                 />
@@ -212,6 +220,7 @@ export default function BookingPage() {
 
                 <input
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(event) =>
                     setEmail(event.target.value)
@@ -270,6 +279,7 @@ export default function BookingPage() {
                 <input
                   type="date"
                   value={eventDate}
+                  min={getTodayDate()}
                   onChange={(event) => setEventDate(event.target.value)}
                   required
                   className="w-full rounded-xl border border-white/10 bg-[#1A1A1A] px-4 py-3 text-white focus:border-[#D4AF37] focus:outline-none"
@@ -312,7 +322,7 @@ export default function BookingPage() {
               disabled={submitting || loadingServices || services.length === 0}
               className="mt-2 w-full rounded-xl border border-[#D4AF37] bg-[#D4AF37] px-5 py-4 text-xs uppercase tracking-[0.18em] text-black transition hover:bg-transparent hover:text-[#D4AF37] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {submitting ? "Submitting..." : "Submit booking request"}
+              {submitting ? "Sending your request..." : "Submit booking request"}
             </button>
           </form>
         </div>

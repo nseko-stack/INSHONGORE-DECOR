@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import AdminHeader from "@/src/components/admin/AdminHeader";
 import AdminSidebar from "@/src/components/admin/AdminSidebar";
@@ -49,6 +49,8 @@ export default function AdminServicesPage() {
   const [loading, setLoading] = useState(true);
 
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"All" | "Active" | "Inactive">("All");
 
   /*
    * Convert one service from the backend format
@@ -149,6 +151,16 @@ export default function AdminServicesPage() {
     }
   }, []);
 
+  const filteredServices = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return services.filter((service) => {
+      const matchesSearch = !query || [service.name, service.category, service.description]
+        .some((value) => value.toLowerCase().includes(query));
+      const matchesStatus = statusFilter === "All" || service.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [search, services, statusFilter]);
+
   /*
    * Load services when the page opens.
    */
@@ -230,7 +242,7 @@ export default function AdminServicesPage() {
 
           {/* ERROR */}
           {error && (
-            <div className="mb-6 flex items-center justify-between border border-red-500/20 bg-red-500/10 px-5 py-4">
+            <div role="alert" className="mb-6 flex items-center justify-between border border-red-500/20 bg-red-500/10 px-5 py-4">
               <p className="text-xs text-red-400">
                 {error}
               </p>
@@ -287,12 +299,42 @@ export default function AdminServicesPage() {
             </div>
           </div>
 
+          <div className="mb-4 grid gap-3 border border-white/10 bg-[#111111] p-4 sm:grid-cols-[1fr_auto]">
+            <label className="sr-only" htmlFor="service-search">Search services</label>
+            <input
+              id="service-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by service, category or description"
+              className="min-h-11 w-full border border-white/15 bg-white/[0.04] px-4 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#D4AF37]"
+            />
+            <label className="sr-only" htmlFor="service-status-filter">Filter services by status</label>
+            <select
+              id="service-status-filter"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
+              className="min-h-11 border border-white/15 bg-[#171717] px-4 text-sm text-white outline-none focus:border-[#D4AF37]"
+            >
+              <option value="All">All statuses</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+
           {/* SERVICE TABLE */}
-          <ServiceTable
-            services={services}
-            onEdit={handleEditService}
-            onRefresh={handleFormSuccess}
-          />
+          {filteredServices.length === 0 && services.length > 0 ? (
+            <div className="border border-white/10 bg-[#111111] px-6 py-12 text-center" role="status">
+              <p className="text-sm text-white/65">No services match those filters.</p>
+              <button type="button" onClick={() => { setSearch(""); setStatusFilter("All"); }} className="mt-4 min-h-10 text-xs uppercase tracking-[0.15em] text-[#D4AF37] underline underline-offset-4">Clear filters</button>
+            </div>
+          ) : (
+            <ServiceTable
+              services={filteredServices}
+              onEdit={handleEditService}
+              onRefresh={handleFormSuccess}
+            />
+          )}
         </main>
       </div>
 
