@@ -34,7 +34,7 @@ type GalleryPreviewProps = {
   isDark?: boolean;
 };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "https://inshongore-decor-api.onrender.com";
 
 export default function GalleryPreview({
   isDark = false,

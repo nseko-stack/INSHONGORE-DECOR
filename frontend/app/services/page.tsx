@@ -15,7 +15,7 @@ interface Service {
   updated_at: string;
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "https://inshongore-decor-api.onrender.com";
 
 export default function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);

@@ -7,7 +7,7 @@ import AdminSidebar from "@/src/components/admin/AdminSidebar";
 import LoadingIndicator from "@/src/components/ui/LoadingIndicator";
 import ConfirmDialog from "@/src/components/ui/ConfirmDialog";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "https://inshongore-decor-api.onrender.com";
 
 type MessageStatus =
   | "Unread"

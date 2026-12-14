@@ -7,7 +7,7 @@ import Navbar from "@/src/components/layout/Navbar";
 import BackToTop from "@/src/components/ui/BackToTop";
 import Footer from "@/src/components/layout/Footer";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "https://inshongore-decor-api.onrender.com";
 
 export default function ContactPage() {
   const [name, setName] = useState("");

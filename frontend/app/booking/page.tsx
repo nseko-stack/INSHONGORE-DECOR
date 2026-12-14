@@ -14,7 +14,7 @@ type Service = {
   is_active: boolean;
 };
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "https://inshongore-decor-api.onrender.com";
 
 function getTodayDate() {
   const today = new Date();

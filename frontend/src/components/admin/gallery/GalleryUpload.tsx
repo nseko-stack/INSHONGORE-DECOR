@@ -25,7 +25,7 @@ interface UploadResult {
 const MAX_BATCH_FILES = 10;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "https://inshongore-decor-api.onrender.com";
 
 function getResponseMessage(data: unknown): string | undefined {
   if (

@@ -24,7 +24,7 @@ export default function AdminLoginPage() {
     setError("");
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "https://inshongore-decor-api.onrender.com";
 
       const response = await fetch(
         `${apiUrl}/api/auth/login`,
