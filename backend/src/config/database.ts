@@ -1,4 +1,5 @@
-import { Pool } from "pg";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { Client, Pool } from "pg";
 import dotenv from "dotenv";
 import path from "path";
 
@@ -6,19 +7,35 @@ import path from "path";
 // the repository root or the backend directory (in src and compiled builds).
 dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is missing. Set it in backend/.env or the hosting environment.");
-}
+const requestClient = new AsyncLocalStorage<Client>();
+const nodePool = process.env.DATABASE_URL
+  ? new Pool({
+      connectionString: process.env.DATABASE_URL,
+      connectionTimeoutMillis: 10_000,
+      idleTimeoutMillis: 30_000,
+      max: 10,
+    })
+  : undefined;
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  connectionTimeoutMillis: 10_000,
-  idleTimeoutMillis: 30_000,
-  max: 10,
-});
-
-pool.on("error", (error) => {
+nodePool?.on("error", (error) => {
   console.error("Unexpected idle PostgreSQL connection error:", error.message);
 });
+
+const pool = {
+  query(text: string, values?: any[]) {
+    const client = requestClient.getStore();
+    if (client) return client.query(text, values);
+    if (nodePool) return nodePool.query(text, values);
+
+    throw new Error("Database query attempted without a PostgreSQL connection");
+  },
+  end() {
+    return nodePool?.end() ?? Promise.resolve();
+  },
+};
+
+export function withDatabaseClient<T>(client: Client, callback: () => T): T {
+  return requestClient.run(client, callback);
+}
 
 export default pool;

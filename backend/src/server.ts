@@ -1,24 +1,5 @@
-import express from "express";
-import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
-
-import serviceRoutes from "./routes/service.routes";
-import bookingRoutes from "./routes/booking.routes";
-import galleryRoutes from "./routes/gallery.routes";
-import authRoutes from "./routes/auth.routes";
-import dashboardRoutes from "./routes/dashboard.routes";
-import contactRoutes from "./routes/contact.routes";
-import cookieParser from "cookie-parser";
-import { connectRedis } from "./config/redis";
-import { apiRateLimit } from "./middleware/rate-limit";
-import {
-  getAdminSessionTtlSeconds,
-  getJwtAudience,
-  getJwtIssuer,
-  getJwtSecret,
-  getTrustedOrigins,
-} from "./config/security";
 
 const envPaths = [
   path.resolve(__dirname, "../.env"),
@@ -30,58 +11,26 @@ for (const envPath of envPaths) {
   dotenv.config({ path: envPath });
 }
 
-const app = express();
-
-// The API runs behind Render's single forwarding proxy in production.
-app.set("trust proxy", 1);
-
-const PORT = Number(process.env.PORT) || 5000;
-
-const configuredOrigins = getTrustedOrigins();
-
-const corsOptions = {
-  origin: (origin: string | undefined, callback: (error: Error | null, allow?: boolean) => void) => {
-    if (!origin || configuredOrigins.has(origin)) {
-      callback(null, true);
-      return;
-    }
-
-    callback(null, false);
-  },
-  credentials: true,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-};
-
-app.use(cors(corsOptions));
-app.options(/^(.*)$/, cors(corsOptions));
-app.use(express.json());
-app.use(cookieParser());
-app.use(express.urlencoded({ extended: true }));
-app.use("/api", apiRateLimit);
-
-app.get("/", (_req, res) => {
-  res.json({
-    message: "INSHONGORE DECOR API is running",
-  });
-});
-
-app.get("/health", (_req, res) => {
-  res.json({
-    status: "ok",
-    service: "inshongore-decor-api",
-    timestamp: new Date().toISOString(),
-  });
-});
-
-app.use("/api/auth", authRoutes);
-app.use("/api/services", serviceRoutes);
-app.use("/api/bookings", bookingRoutes);
-app.use("/api/gallery", galleryRoutes);
-app.use("/api/dashboard", dashboardRoutes);
-app.use("/api/contact", contactRoutes);
-
 async function startServer() {
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL must be configured");
+  }
+
+  const [
+    { default: app },
+    { connectRedis },
+    {
+      getAdminSessionTtlSeconds,
+      getJwtAudience,
+      getJwtIssuer,
+      getJwtSecret,
+    },
+  ] = await Promise.all([
+    import("./app.js"),
+    import("./config/redis.js"),
+    import("./config/security.js"),
+  ]);
+
   getJwtSecret();
   getJwtIssuer();
   getJwtAudience();
@@ -93,8 +42,23 @@ async function startServer() {
     console.warn("Redis is unavailable; database-backed cache-aside mode is active", error);
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on port ${PORT}`);
+  const port = Number(process.env.PORT) || 5000;
+
+  listen(app, port);
+}
+
+type ListenableApp = {
+  listen(
+    port: number,
+    host: string,
+    callback: () => void,
+  ): void;
+};
+
+export function listen(app: ListenableApp, port: number): void {
+  const host = "0.0.0.0";
+  app.listen(port, host, () => {
+    console.log(`Server running on http://${host}:${port}`);
   });
 }
 
