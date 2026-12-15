@@ -1,5 +1,16 @@
 services:
   - type: web
+    name: inshongore-decor
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: out
+    autoDeploy: true
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://inshongore-decor-api.onrender.com
+
+  - type: web
     name: inshongore-decor-api
     env: node
     plan: free
