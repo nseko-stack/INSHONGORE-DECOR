@@ -1,9 +1,11 @@
-import redisClient from "./redis";
+import { getRedisClient } from "./redis";
 
 const DEFAULT_TTL_SECONDS = 300;
 
 export async function getCachedJson<T>(key: string): Promise<T | null> {
   try {
+    const redisClient = getRedisClient();
+    if (!redisClient) return null;
     if (!redisClient.isOpen) return null;
     const value = await redisClient.get(key);
     return value ? (JSON.parse(value) as T) : null;
@@ -19,6 +21,8 @@ export async function setCachedJson(
   ttlSeconds = DEFAULT_TTL_SECONDS
 ): Promise<void> {
   try {
+    const redisClient = getRedisClient();
+    if (!redisClient) return;
     if (!redisClient.isOpen) return;
     await redisClient.set(key, JSON.stringify(value), { EX: ttlSeconds });
   } catch (error) {
@@ -28,6 +32,8 @@ export async function setCachedJson(
 
 export async function deleteCachedKeys(...keys: string[]): Promise<void> {
   try {
+    const redisClient = getRedisClient();
+    if (!redisClient) return;
     if (!redisClient.isOpen || keys.length === 0) return;
     await redisClient.del(keys);
   } catch (error) {
