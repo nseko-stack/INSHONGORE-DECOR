@@ -2,7 +2,6 @@ import dotenv from "dotenv";
 import path from "path";
 
 const envPaths = [
-  path.resolve(__dirname, "../.env"),
   path.resolve(process.cwd(), ".env"),
   path.resolve(process.cwd(), "..", ".env"),
 ];
@@ -17,7 +16,7 @@ async function startServer() {
   }
 
   const [
-    { default: app },
+    { app },
     { connectRedis },
     {
       getAdminSessionTtlSeconds,
@@ -43,19 +42,6 @@ async function startServer() {
   }
 
   const port = Number(process.env.PORT) || 5000;
-
-  listen(app, port);
-}
-
-type ListenableApp = {
-  listen(
-    port: number,
-    host: string,
-    callback: () => void,
-  ): void;
-};
-
-export function listen(app: ListenableApp, port: number): void {
   const host = "0.0.0.0";
   app.listen(port, host, () => {
     console.log(`Server running on http://${host}:${port}`);

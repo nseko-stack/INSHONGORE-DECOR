@@ -1,6 +1,5 @@
 import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
-import pool from "../src/config/database";
 
 dotenv.config();
 
@@ -17,6 +16,7 @@ const createAdmin = async () => {
 
   const passwordHash =
     await bcrypt.hash(password, 10);
+  const { default: pool } = await import("../src/config/database");
 
   try {
     await pool.query(

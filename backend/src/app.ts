@@ -12,7 +12,7 @@ import authRoutes from "./routes/auth.routes";
 import dashboardRoutes from "./routes/dashboard.routes";
 import contactRoutes from "./routes/contact.routes";
 
-const app = express();
+export const app = express();
 
 app.set("trust proxy", 1);
 
@@ -61,7 +61,3 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/contact", contactRoutes);
 
 export default app;
-
-export function listen(port: number, arg1: string, arg2: () => void) {
-  throw new Error("Function not implemented.");
-}

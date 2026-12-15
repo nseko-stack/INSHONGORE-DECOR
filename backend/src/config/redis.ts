@@ -1,7 +1,4 @@
-import dotenv from "dotenv";
 import { createClient, RedisClientType } from "redis";
-
-dotenv.config();
 
 const redisClient: RedisClientType = createClient({
   url: process.env.REDIS_URL || "redis://localhost:6379",

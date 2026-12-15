@@ -1,11 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Client, Pool } from "pg";
-import dotenv from "dotenv";
-import path from "path";
-
-// Resolve the backend env file from this module so startup works from either
-// the repository root or the backend directory (in src and compiled builds).
-dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
 const requestClient = new AsyncLocalStorage<Client>();
 const nodePool = process.env.DATABASE_URL
