@@ -1,8 +1,9 @@
-import supabase from "../config/supabase";
+import { createSupabaseClient } from "../config/supabase";
 
 export const uploadGalleryImage = async (
   file: Express.Multer.File
 ) => {
+  const supabase = createSupabaseClient();
   const fileExtension = file.originalname
     .split(".")
     .pop();
@@ -34,6 +35,7 @@ export const uploadGalleryImage = async (
 export const deleteGalleryImage = async (
   imageUrl: string
 ) => {
+  const supabase = createSupabaseClient();
   const marker = "/storage/v1/object/public/gallery/";
 
   const index = imageUrl.indexOf(marker);
