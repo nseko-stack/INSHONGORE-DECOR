@@ -9,6 +9,7 @@
     "start": "node dist/server.js",
     "cf:dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "vercel:deploy": "npx --yes vercel --prod",
     "create-admin": "tsx scripts/create-admin.ts"
   },
   "keywords": [],
