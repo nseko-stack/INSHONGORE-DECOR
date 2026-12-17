@@ -57,3 +57,16 @@ and run `npm run vercel:deploy` from that directory. Check that the CLI is linke
 to the intended project before using the production deployment command.
 
 The existing `npm run deploy` scripts still deploy to Cloudflare.
+
+## Run the frontend locally with the Render API
+
+1. In `frontend`, copy `.env.example` to `.env.local` and set
+   `NEXT_PUBLIC_API_URL` to the exact public URL shown for your Render API
+   service, without a trailing slash.
+2. Ensure the Render service's `CORS_ORIGIN` includes
+   `http://localhost:3000` and `http://127.0.0.1:3000`. If the service is managed
+   by `render.yaml`, sync the updated environment settings and redeploy it.
+3. From `frontend`, run `npm install` once if needed, then `npm run dev`, and
+   open `http://localhost:3000`.
+
+The Render free tier may take a short time to wake up on the first API request.

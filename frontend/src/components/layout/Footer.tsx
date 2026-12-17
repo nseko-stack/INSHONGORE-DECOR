@@ -64,8 +64,8 @@ export default function Footer({ isDark = false }: FooterProps) {
           </h2>
           <ul className="mt-4 space-y-3 text-sm">
             <li>
-              <a href="mailto:hello@inshongoredecor.com" className={`transition ${theme.link}`}>
-                hello@inshongoredecor.com
+              <a href="mailto:inshongoredecor@gmail.com" className={`transition ${theme.link}`}>
+                inshongoredecor@gmail.com
               </a>
             </li>
             <li>

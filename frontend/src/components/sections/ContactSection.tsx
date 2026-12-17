@@ -123,10 +123,10 @@ export default function ContactSection({
                 </p>
 
                 <a
-                  href="mailto:hello@inshongoredecor.com"
+                  href="mailto:inshongoredecor@gmail.com"
                   className="mt-2 inline-block text-base text-[#2D2925] transition hover:text-[#D4AF37]"
                 >
-                  hello@inshongoredecor.com
+                  inshongoredecor@gmail.com
                 </a>
               </div>
 
