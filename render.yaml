@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: inshongore-decor-api
+    env: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NPM_CONFIG_PRODUCTION
+        value: "false"
+      - key: PORT
+        value: "10000"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ISSUER
+        value: inshongore-decor-api
+      - key: JWT_AUDIENCE
+        value: inshongore-decor-admin
+      - key: ADMIN_SESSION_TTL_SECONDS
+        value: "28800"
+      - key: CORS_ORIGIN
+        value: https://inshongore-decor.nsekohygue.workers.dev/,https://ishongore-decor.vercel.app,https://inshongoredecor.com,https://www.inshongoredecor.com,http://localhost:3000,http://127.0.0.1:3000
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
