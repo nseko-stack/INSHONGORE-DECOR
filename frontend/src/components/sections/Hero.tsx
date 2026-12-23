@@ -1,4 +1,5 @@
-import Image from 'next/image'; // Make sure this import is here!
+import Image from "next/image";
+import Link from "next/link";
 import { siteContent } from "@/src/content/siteContent";
 
 export default function Hero() {
@@ -35,13 +36,19 @@ export default function Hero() {
             {siteContent.hero.description}
           </p>
 
-          <div className="mt-8 sm:mt-10">
-            <a
+          <div className="mt-8 flex flex-wrap gap-3 sm:mt-10 sm:gap-4">
+            <Link
+              href="/booking"
+              className="inline-flex min-h-12 items-center border border-[#D4AF37] bg-[#D4AF37] px-5 py-3 text-[10px] uppercase tracking-[0.2em] text-black transition-all duration-300 hover:bg-transparent hover:text-[#D4AF37] sm:px-7 sm:py-4 sm:text-xs"
+            >
+              Book Your Event
+            </Link>
+            <Link
               href="/services"
-              className="inline-block border border-white/40 px-5 py-3 text-[10px] uppercase tracking-[0.2em] text-white transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-black sm:px-7 sm:py-4 sm:text-xs"
+              className="inline-flex min-h-12 items-center border border-white/50 px-5 py-3 text-[10px] uppercase tracking-[0.2em] text-white transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#D4AF37] hover:text-black sm:px-7 sm:py-4 sm:text-xs"
             >
               Explore Services
-            </a>
+            </Link>
           </div>
         </div>
       </div>

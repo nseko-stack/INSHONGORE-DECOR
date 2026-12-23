@@ -64,7 +64,7 @@ export default function ServicesPreview({
     fetchServices();
   }, []);
 
-  const previewServices = services.slice(0, 4);
+  const previewServices = services.filter((service) => service.is_active).slice(0, 4);
 
   return (
     <section
@@ -87,7 +87,7 @@ export default function ServicesPreview({
             </h2>
           </div>
 
-          {services.length > 4 && (
+          {services.length > 0 && (
             <Link
               href="/services"
               className={
@@ -96,7 +96,7 @@ export default function ServicesPreview({
                   : "inline-block border border-[#D4AF37]/50 px-6 py-3 text-xs uppercase tracking-[0.2em] text-[#171717] transition hover:border-[#D4AF37] hover:text-[#D4AF37]"
               }
             >
-              View More
+              View All Services
             </Link>
           )}
         </div>
@@ -117,12 +117,13 @@ export default function ServicesPreview({
         ) : previewServices.length > 0 ? (
           <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-4">
             {previewServices.map((service) => (
-              <div
+              <Link
                 key={service.id}
+                href={`/booking?service=${encodeURIComponent(service.name)}`}
                 className={
                   isDark
-                    ? "group rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-[#1B1B1B] to-[#101010] p-7 transition duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60"
-                    : "group rounded-[1.75rem] border border-[#E6DCCB] bg-gradient-to-b from-[#FBF8F4] to-[#F0E5D7] p-7 transition duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60"
+                    ? "group rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-[#1B1B1B] to-[#101010] p-7 transition duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF37]"
+                    : "group rounded-[1.75rem] border border-[#E6DCCB] bg-gradient-to-b from-[#FBF8F4] to-[#F0E5D7] p-7 transition duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A98216]"
                 }
               >
                 <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/10 text-lg text-[#D4AF37]">
@@ -143,11 +144,11 @@ export default function ServicesPreview({
                   </p>
                 )}
 
-                <div className="mt-7 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[#D4AF37]">
-                  Learn more
+                <span className="mt-7 inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-[#D4AF37]">
+                  Inquire about this service
                   <span aria-hidden="true">→</span>
-                </div>
-              </div>
+                </span>
+              </Link>
             ))}
           </div>
         ) : (

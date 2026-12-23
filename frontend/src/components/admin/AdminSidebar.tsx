@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const navigation = [
   {
@@ -37,6 +37,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
 
   async function handleLogout() {
     try {
@@ -53,8 +54,7 @@ export default function AdminSidebar() {
         error
       );
     } finally {
-      window.location.href =
-        "/admin/login";
+      router.replace("/admin/login");
     }
   }
 
@@ -136,6 +136,19 @@ export default function AdminSidebar() {
             <span>Logout</span>
           </button>
         </nav>
+
+        <div className="flex items-center justify-between border-t border-white/10 px-5 py-3 lg:hidden">
+          <span className="text-[10px] uppercase tracking-[0.16em] text-white/35">
+            Admin Portal
+          </span>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="min-h-10 border border-white/15 px-4 py-2 text-xs uppercase tracking-[0.14em] text-white/65 transition hover:border-[#D4AF37] hover:text-[#D4AF37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37]"
+          >
+            Logout
+          </button>
+        </div>
 
         <div className="hidden border-t border-white/10 p-5 lg:block">
           <Link

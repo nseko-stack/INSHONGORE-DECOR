@@ -3,6 +3,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Footer from "@/src/components/layout/Footer";
+import Navbar from "@/src/components/layout/Navbar";
 
 interface Service {
   id: number;
@@ -21,6 +23,7 @@ export default function ServicesPage() {
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const activeServices = services.filter((service) => service.is_active);
 
   useEffect(() => {
     async function fetchServices() {
@@ -64,7 +67,9 @@ export default function ServicesPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[#F5F1EA] text-[#171717]">
+    <>
+    <Navbar />
+    <main className="min-h-screen bg-[#F5F1EA] pt-16 text-[#171717]">
       <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-10">
         <p className="text-xs uppercase tracking-[0.35em] text-[#D4AF37]">
           Our Services
@@ -109,9 +114,9 @@ export default function ServicesPage() {
         {/* Services */}
         {!loading &&
           !error &&
-          services.length > 0 && (
+          activeServices.length > 0 && (
             <div className="mt-12 grid gap-8 md:grid-cols-3">
-              {services.map((service) => (
+              {activeServices.map((service) => (
                 <div
                   key={service.id}
                   className="rounded-[1.75rem] border border-[#EADFCB] bg-white p-7 shadow-sm"
@@ -142,6 +147,12 @@ export default function ServicesPage() {
                       {service.price}
                     </p>
                   </div>
+                  <Link
+                    href={`/booking?service=${encodeURIComponent(service.name)}`}
+                    className="mt-6 inline-flex min-h-11 items-center border border-[#D4AF37] bg-[#D4AF37] px-5 py-3 text-xs uppercase tracking-[0.16em] text-black transition hover:bg-transparent hover:text-[#8D6C1D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A98216]"
+                  >
+                    Inquire about this service
+                  </Link>
                 </div>
               ))}
             </div>
@@ -150,7 +161,7 @@ export default function ServicesPage() {
         {/* Empty state */}
         {!loading &&
           !error &&
-          services.length === 0 && (
+          activeServices.length === 0 && (
             <div className="mt-12 rounded-[1.75rem] border border-[#EADFCB] bg-white px-6 py-16 text-center">
               <p className="text-sm text-[#4D443D]">
                 Our services are currently being
@@ -169,6 +180,8 @@ export default function ServicesPage() {
         </div>
       </div>
     </main>
+    <Footer />
+    </>
   );
 }
 
