@@ -21,6 +21,53 @@ interface GalleryItem {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+const fallbackGallery: GalleryItem[] = [
+  {
+    id: 1,
+    title: "Outdoor ceremony styling",
+    description: "Floral draping and warm outdoor decor",
+    image_url: "/image_82106a9e.jpg",
+    category: "Outdoor styling",
+    is_featured: true,
+    is_active: true,
+    created_at: "",
+    updated_at: "",
+  },
+  {
+    id: 2,
+    title: "Elegant reception table",
+    description: "A complete tablescape with coordinated florals",
+    image_url: "/image_fbec8312.jpg",
+    category: "Tablescape",
+    is_featured: true,
+    is_active: true,
+    created_at: "",
+    updated_at: "",
+  },
+  {
+    id: 3,
+    title: "Warm celebration details",
+    description: "Layered linens, flowers, and place settings",
+    image_url: "/image_2abf8a0e.jpg",
+    category: "Wedding details",
+    is_featured: false,
+    is_active: true,
+    created_at: "",
+    updated_at: "",
+  },
+  {
+    id: 4,
+    title: "Immersive event atmosphere",
+    description: "Draped canopy and coordinated dining decor",
+    image_url: "/image_6ef6d10.jpg",
+    category: "Event styling",
+    is_featured: true,
+    is_active: true,
+    created_at: "",
+    updated_at: "",
+  },
+];
+
 export default function GalleryPage() {
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -47,11 +94,12 @@ export default function GalleryPage() {
 
       const items = data.gallery ?? data.data ?? [];
       if (!Array.isArray(items)) throw new Error("Gallery data is unavailable");
-      setGallery(items);
+      setGallery(items.length > 0 ? items : fallbackGallery);
       setSelectedCategory(new URLSearchParams(window.location.search).get("category"));
     } catch (fetchError) {
       console.error("Failed to fetch gallery:", fetchError);
-      setError(fetchError instanceof Error ? fetchError.message : "Failed to load gallery");
+      setGallery(fallbackGallery);
+      setError("");
     } finally {
       setLoading(false);
     }

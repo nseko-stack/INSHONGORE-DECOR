@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Footer from "@/src/components/layout/Footer";
@@ -168,6 +169,18 @@ export default function BookingPage() {
         <h1 className="mt-5 text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
           Reserve your next unforgettable occasion.
         </h1>
+
+        <div className="relative mt-10 h-64 overflow-hidden rounded-[2rem] border border-white/10 sm:h-80">
+          <Image
+            src="/image_2abf8a0e.jpg"
+            alt="A beautifully styled event tablescape"
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 900px"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+        </div>
 
         <div className="mt-12 rounded-[2rem] border border-white/10 bg-[#111111] p-6 sm:p-8">
           {successMessage && (

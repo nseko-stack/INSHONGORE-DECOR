@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Footer from "@/src/components/layout/Footer";
@@ -79,6 +80,21 @@ export default function ServicesPage() {
           Fashion, guidance, and beautiful
           spaces for memorable occasions.
         </h1>
+
+        <div className="relative mt-10 h-72 overflow-hidden rounded-[2rem] border border-[#EADFCB] sm:h-96">
+          <Image
+            src="/image_6ef6d10.jpg"
+            alt="Elegant event styling and table decor"
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 1200px"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/10 to-transparent" />
+          <p className="absolute bottom-6 left-6 max-w-md text-lg font-medium leading-snug text-white sm:bottom-8 sm:left-8 sm:text-2xl">
+            Every detail, styled around your occasion.
+          </p>
+        </div>
 
         {/* Loading */}
         {loading && (

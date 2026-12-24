@@ -1,21 +1,86 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { siteContent } from "@/src/content/siteContent";
 
+const heroImages = [
+  {
+    src: "/image_82106a9e.jpg",
+    alt: "Elegant outdoor wedding decoration",
+  },
+  {
+    src: "/image_fbec8312.jpg",
+    alt: "Beautifully styled dining table",
+  },
+  {
+    src: "/image_6ef6d10.jpg",
+    alt: "Elegant wedding canopy and table decor",
+  },
+  {
+    src: "/image_2abf8a0e.jpg",
+    alt: "Warmly decorated outdoor reception",
+  },
+];
+
 export default function Hero() {
+  const [activeImage, setActiveImage] = useState(0);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+
+    const interval = window.setInterval(() => {
+      setActiveImage((current) => (current + 1) % heroImages.length);
+    }, 5000);
+
+    return () => window.clearInterval(interval);
+  }, []);
+
   return (
     <section id="home" className="relative min-h-screen overflow-hidden bg-[#0A0A0A]">
       <div className="absolute inset-0 z-0">
-        <Image
-          src="/decor.jpg"
-          alt="Elegant wedding backdrop"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
+        {heroImages.map((image, index) => (
+          <div
+            key={image.src}
+            className={`absolute inset-0 transition-opacity duration-1000 ${
+              index === activeImage ? "opacity-100" : "opacity-0"
+            }`}
+            aria-hidden={index !== activeImage}
+          >
+            <Image
+              src={image.src}
+              alt={index === activeImage ? image.alt : ""}
+              fill
+              priority={index === 0}
+              sizes="100vw"
+              className="object-cover"
+            />
+          </div>
+        ))}
 
         <div className="absolute inset-0 bg-black/50" />
+
+        <div
+          className="absolute bottom-6 right-4 flex gap-2 sm:bottom-8 sm:right-6 lg:right-10"
+          aria-label="Choose hero image"
+        >
+          {heroImages.map((image, index) => (
+            <button
+              key={image.src}
+              type="button"
+              onClick={() => setActiveImage(index)}
+              aria-label={`Show hero image ${index + 1}`}
+              aria-current={index === activeImage ? "true" : undefined}
+              className={`h-1.5 transition-all duration-300 ${
+                index === activeImage
+                  ? "w-8 bg-[#D4AF37]"
+                  : "w-4 bg-white/50 hover:bg-white"
+              }`}
+            />
+          ))}
+        </div>
       </div>
 
       <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl items-end px-4 pb-12 pt-28 sm:px-6 sm:pb-16 lg:px-10 lg:pb-20">

@@ -19,8 +19,8 @@ export default function About({ isDark = false }: AboutProps) {
         <div className="relative overflow-hidden rounded-[2rem] border border-[#D9D2C8] bg-[#F1E9DF] shadow-2xl shadow-black/10">
           <div className="relative h-[320px] w-full sm:h-[420px] lg:h-[520px]">
             <Image
-              src="/decor.jpg"
-              alt="Decor and styling details"
+              src="/image_fbec8312.jpg"
+              alt="Beautifully styled dining table"
               fill
               priority
               sizes="(max-width: 768px) 100vw, 50vw"

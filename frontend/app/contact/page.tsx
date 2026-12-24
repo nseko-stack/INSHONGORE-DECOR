@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import Navbar from "@/src/components/layout/Navbar";
@@ -101,6 +102,17 @@ export default function ContactPage() {
             in mind? Send us a message and tell us what you
             are looking for. We would love to hear from you.
           </p>
+        </div>
+
+        <div className="relative mt-10 h-72 overflow-hidden rounded-[2rem] border border-[#E7D9C7] sm:h-96">
+          <Image
+            src="/image_fbec8312.jpg"
+            alt="Stylish wedding table setting"
+            fill
+            sizes="(max-width: 768px) 100vw, 1024px"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/25 via-transparent to-transparent" />
         </div>
 
         {/* Contact + Form */}
